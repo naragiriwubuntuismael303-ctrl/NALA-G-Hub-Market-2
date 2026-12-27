@@ -1,19 +1,497 @@
- <body>
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NALA-G Hub Market — Global Pi &amp; Multi-Currency Marketplace</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --brand: #ff6a00;
+      --brand-dark: #d95300;
+      --accent: #0f766e;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+
+    header.nalag-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--brand-dark);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, button.chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.95rem;
+    }
+
+    main#app-content {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827, #1f2937);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .hero-badges span {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .price {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    nav.bottom-nav-container#nalagBottomNav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--brand-dark);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
   <header class="nalag-header">
-    <input type="search" id="searchInput" placeholder="Search NALA-G Hub Market..." />
-    <span id="currencyBadge">Pi / USD / USDT</span>
+    <div class="header-top">
+      <div class="brand">
+        <i class="fa-solid fa-globe"></i>
+        <span>NALA-G Hub Market</span>
+      </div>
+      <div class="controls">
+        <select id="langSelect" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="rn">RN</option>
+          <option value="bem">BEM</option>
+        </select>
+        <select id="currencySelect" aria-label="Currency">
+          <option value="PI_GCV">Pi (GCV)</option>
+          <option value="USD">USD ($)</option>
+          <option value="USDT">USDT</option>
+          <option value="ZMW">ZMW (K)</option>
+          <option value="BIF">BIF (FBu)</option>
+        </select>
+      </div>
+    </div>
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="Search global suppliers, electronics, agro, Pi merchants..." />
+    </div>
   </header>
 
   <main id="app-content">
-    <section id="tab-home">
-      <h2>NALA-G Hub Market</h2>
-      <p>Escrow protection, mobile money &amp; Pi payments ready.</p>
+    <section id="view-home" class="view">
+      <div class="hero">
+        <h1 id="heroTitle">Global B2B &amp; Pi Escrow Marketplace</h1>
+        <p id="heroSubtitle">Trade across borders with escrow protection, mobile money, and multi-currency conversion.</p>
+        <div class="hero-badges">
+          <span><i class="fa-solid fa-shield-halved"></i> Escrow Protected</span>
+          <span><i class="fa-solid fa-qrcode"></i> QR Pay Ready</span>
+          <span><i class="fa-solid fa-mobile-screen-button"></i> Mobile Money</span>
+        </div>
+      </div>
+
+      <div class="cat-strip" id="categoryStrip"></div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section id="view-categories" class="view hidden panel">
+      <h2>Global Categories</h2>
+      <p class="meta">Select a trade corridor or product line to filter listings.</p>
+      <div class="grid" id="categoryCards"></div>
+    </section>
+
+    <section id="view-scan" class="view hidden panel">
+      <h2>QR Code &amp; Merchant Pay</h2>
+      <p class="meta">Scan a verified NALA-G Hub Market seller QR or enter an escrow invoice ID.</p>
+      <input id="qrInput" type="text" placeholder="Enter Seller ID / Invoice (e.g. NLG-ESC-104)" style="padding:10px;border-radius:10px;border:1px solid var(--border);" />
+      <button class="btn-primary" id="verifyQrBtn">Verify Escrow Invoice</button>
+      <p id="qrResult" class="meta"></p>
+    </section>
+
+    <section id="view-cart" class="view hidden panel">
+      <h2>Escrow Cart</h2>
+      <div id="cartItems" class="meta">Your cart is empty.</div>
+      <strong id="cartTotal">Total: 0</strong>
+      <button class="btn-primary" id="checkoutBtn">Lock Funds in Escrow</button>
+      <p id="checkoutStatus" class="meta"></p>
+    </section>
+
+    <section id="view-wallet" class="view hidden panel">
+      <h2>Multi-Currency Wallet</h2>
+      <p class="meta">Displays converted balances for Pi (GCV reference), USD, USDT, ZMW, and BIF.</p>
+      <div id="walletSummary" class="card"></div>
+    </section>
+
+    <section id="view-account" class="view hidden panel">
+      <h2>My NalaG — Trade &amp; Pi Readiness</h2>
+      <p class="meta">Domain: <code>nala-g-hub-market-2.naragiwubuntuismael303.workers.dev</code></p>
+      <p class="meta">Keep <code>validation-key.txt</code> at your site root when connecting Pi Portal.</p>
     </section>
   </main>
 
-  <nav class="bottom-nav-container" id="nalagBottomNav">
-    <!-- ama-buttons yawe asanzwe -->
+  <nav class="bottom-nav-container" id="nalagBottomNav" aria-label="Primary Navigation">
+    <button class="nav-item active" data-target="view-home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="nav-item" data-target="view-categories"><i class="fa-solid fa-layer-group"></i><span>Categories</span></button>
+    <button class="nav-item" data-target="view-scan"><i class="fa-solid fa-qrcode"></i><span>Scan Code</span></button>
+    <button class="nav-item" data-target="view-cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart (<span id="cartCount">0</span>)</span></button>
+    <button class="nav-item" data-target="view-wallet"><i class="fa-solid fa-wallet"></i><span>Wallet</span></button>
+    <button class="nav-item" data-target="view-account"><i class="fa-solid fa-user"></i><span>My NalaG</span></button>
   </nav>
 
-  <script src="app.js"></script>
+  <script>
+    const RATES_FROM_USD = {
+      USD: { symbol: "$", rate: 1, label: "USD" },
+      USDT: { symbol: "USDT ", rate: 1, label: "USDT" },
+      ZMW: { symbol: "K", rate: 27, label: "ZMW" },
+      BIF: { symbol: "FBu ", rate: 2950, label: "BIF" },
+      PI_GCV: { symbol: "π ", rate: 1 / 314159, label: "Pi (GCV)" }
+    };
+
+    const I18N = {
+      en: {
+        title: "Global B2B & Pi Escrow Marketplace",
+        sub: "Trade across borders with escrow protection, mobile money, and multi-currency conversion.",
+        search: "Search global suppliers, electronics, agro, Pi merchants..."
+      },
+      fr: {
+        title: "Place de marché mondiale B2B & Escrow Pi",
+        sub: "Commerce transfrontalier avec protection escrow, mobile money et conversion multi-devises.",
+        search: "Rechercher fournisseurs, électronique, agro, marchands Pi..."
+      },
+      rn: {
+        title: "Isoko Mpuzamahanga ya NALA-G & Escrow ya Pi",
+        sub: "Dandaza hagati y'ibihugu ufise umutekano wa escrow, mobile money, n'amahinduka y'ifaranga.",
+        search: "Rondera abarangura, ibikoresho, umwimbu, abadandaza ba Pi..."
+      },
+      bem: {
+        title: "Akasaka ka Pa Calo Consi aka NALA-G na Pi Escrow",
+        sub: "Shiteni mu fyalo ifingi no kucingililwa kwa escrow, mobile money, na ukwalula indalama.",
+        search: "Fwayeni abashitisha, ifya magesi, ifya kulima, abashitisha ba Pi..."
+      }
+    };
+
+    const CATEGORIES = ["All", "Electronics", "Agro & Commodities", "Solar & Power", "Textiles"];
+    const PRODUCTS = [
+      { id: 1, name: "Solar Inverter Kit 3kW", cat: "Solar & Power", origin: "China / Zambia", usd: 420, moq: "5 units" },
+      { id: 2, name: "Export Grade Arabica Lots", cat: "Agro & Commodities", origin: "Burundi / East Africa", usd: 180, moq: "50 kg" },
+      { id: 3, name: "Android POS & QR Terminals", cat: "Electronics", origin: "Shenzhen / Global", usd: 95, moq: "10 units" },
+      { id: 4, name: "Kitenge & Woven Trade Rolls", cat: "Textiles", origin: "West & Southern Africa", usd: 120, moq: "20 rolls" }
+    ];
+
+    let activeCategory = "All";
+    let cart = [];
+
+    function formatPrice(usdAmount) {
+      const code = document.getElementById("currencySelect").value;
+      const cfg = RATES_FROM_USD[code] || RATES_FROM_USD.USD;
+      const converted = usdAmount * cfg.rate;
+      const formatted = code === "PI_GCV"
+        ? converted.toFixed(6)
+        : converted.toLocaleString(undefined, { maximumFractionDigits: 2 });
+      return `${cfg.symbol}${formatted} ${cfg.label}`;
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById("categoryStrip");
+      const cards = document.getElementById("categoryCards");
+      strip.innerHTML = "";
+      cards.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = `cat-btn ${cat === activeCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderCategories();
+          renderProducts();
+        };
+        strip.appendChild(btn);
+
+        if (cat !== "All") {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<strong>${cat}</strong><p class="meta">Verified escrow corridors</p>`;
+          card.onclick = () => {
+            activeCategory = cat;
+            switchView("view-home");
+            renderCategories();
+            renderProducts();
+          };
+          cards.appendChild(card);
+        }
+      });
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("productGrid");
+      const filtered = PRODUCTS.filter((p) => {
+        const matchCat = activeCategory === "All" || p.cat === activeCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.origin.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtered.map((p) => `
+        <article class="card">
+          <div class="meta">${p.cat} • ${p.origin}</div>
+          <h3>${p.name}</h3>
+          <div class="price">${formatPrice(p.usd)}</div>
+          <div class="meta">MOQ: ${p.moq} • Escrow enabled</div>
+          <button class="btn-primary" onclick="addToCart(${p.id})">Add to Escrow Cart</button>
+        </article>
+      `).join("") || `<p class="meta">No matching listings found.</p>`;
+    }
+
+    window.addToCart = function(id) {
+      const item = PRODUCTS.find((p) => p.id === id);
+      if (!item) return;
+      cart.push(item);
+      updateCartUI();
+    };
+
+    function updateCartUI() {
+      document.getElementById("cartCount").textContent = String(cart.length);
+      const container = document.getElementById("cartItems");
+      const totalUsd = cart.reduce((sum, item) => sum + item.usd, 0);
+
+      if (!cart.length) {
+        container.textContent = "Your cart is empty.";
+      } else {
+        container.innerHTML = cart.map((item, i) => `<div>${i + 1}. ${item.name} — ${formatPrice(item.usd)}</div>`).join("");
+      }
+      document.getElementById("cartTotal").textContent = `Total: ${formatPrice(totalUsd)}`;
+    }
+
+    function renderWallet() {
+      const totalUsd = cart.reduce((sum, item) => sum + item.usd, 0) || 100;
+      document.getElementById("walletSummary").innerHTML = `
+        <strong>Reference Escrow Quote: ${formatPrice(totalUsd)}</strong>
+        <p class="meta">USD: $${totalUsd.toFixed(2)} | USDT: ${totalUsd.toFixed(2)} | ZMW: K${(totalUsd * 27).toFixed(0)} | Pi (GCV): π${(totalUsd / 314159).toFixed(6)}</p>
+      `;
+    }
+
+    function switchView(targetId) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
+      document.getElementById(targetId)?.classList.remove("hidden");
+      document.querySelectorAll("#nalagBottomNav .nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === targetId);
+      });
+      if (targetId === "view-wallet") renderWallet();
+    }
+
+    document.querySelectorAll("#nalagBottomNav .nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.target));
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+    document.getElementById("currencySelect").addEventListener("change", () => {
+      renderProducts();
+      updateCartUI();
+      renderWallet();
+    });
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      const t = I18N[e.target.value] || I18N.en;
+      document.getElementById("heroTitle").textContent = t.title;
+      document.getElementById("heroSubtitle").textContent = t.sub;
+      document.getElementById("searchInput").placeholder = t.search;
+    });
+
+    document.getElementById("verifyQrBtn").addEventListener("click", () => {
+      const val = document.getElementById("qrInput").value.trim();
+      document.getElementById("qrResult").textContent = val
+        ? `Invoice "${val}" queued for escrow verification.`
+        : "Enter a seller ID or invoice code first.";
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      const status = document.getElementById("checkoutStatus");
+      if (!cart.length) {
+        status.textContent = "Add at least one item before locking escrow.";
+        return;
+      }
+      status.textContent = `Escrow order prepared for ${cart.length} item(s). Connect Pi SDK / backend API to finalize payment.`;
+    });
+
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+    renderWallet();
+  </script>
 </body>
+</html>
